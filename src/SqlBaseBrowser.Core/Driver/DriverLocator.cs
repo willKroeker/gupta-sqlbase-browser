@@ -54,11 +54,12 @@ public sealed class DriverLocator
         candidates.Add(Path.Combine(appDirectory, AssemblyFileName));
         candidates.Add(Path.Combine(appDirectory, "driver", AssemblyFileName));
 
-        foreach (var root in programFilesRoots)
-            foreach (var vendor in VendorFolders)
-                foreach (var dir in SafeEnumerateDirectories(Path.Combine(root, vendor)))
-                    if (Path.GetFileName(dir).IndexOf("SQLBase", StringComparison.OrdinalIgnoreCase) >= 0)
-                        candidates.Add(Path.Combine(dir, AssemblyFileName));
+        candidates.AddRange(
+            from root in programFilesRoots
+            from vendor in VendorFolders
+            from dir in SafeEnumerateDirectories(Path.Combine(root, vendor))
+            where Path.GetFileName(dir).IndexOf("SQLBase", StringComparison.OrdinalIgnoreCase) >= 0
+            select Path.Combine(dir, AssemblyFileName));
 
         return [.. candidates.Distinct(StringComparer.OrdinalIgnoreCase)];
     }

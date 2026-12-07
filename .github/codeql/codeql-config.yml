@@ -1,0 +1,11 @@
+name: CodeQL-Konfiguration
+
+queries:
+  - uses: security-and-quality
+
+query-filters:
+  # cs/path-combine empfiehlt Path.Join – das gibt es unter netstandard2.0/net48 nicht.
+  # Alle Path.Combine-Aufrufe im Projekt haben konstante hintere Argumente (Datei-/Ordnernamen),
+  # ein stilles Verwerfen früherer Pfadteile ist daher ausgeschlossen.
+  - exclude:
+      id: cs/path-combine

@@ -50,7 +50,8 @@ public sealed class ExportTests
     [Fact]
     public void ToCsv_QuotesAllFields_AndEscapesQuotes()
     {
-        var csv = CsvExporter.ToCsv(Sample());
+        using var table = Sample();
+        var csv = CsvExporter.ToCsv(table);
 
         Assert.Equal(
             "\"ID\";\"TEXT\";\"BETRAG\"\r\n"
@@ -62,10 +63,11 @@ public sealed class ExportTests
     [Fact]
     public void Save_WritesUtf8WithBom()
     {
+        using var table = Sample();
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".csv");
         try
         {
-            CsvExporter.Save(Sample(), path);
+            CsvExporter.Save(table, path);
             var bytes = File.ReadAllBytes(path);
 
             Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, new[] { bytes[0], bytes[1], bytes[2] });
@@ -80,7 +82,8 @@ public sealed class ExportTests
     [Fact]
     public void Render_AlignsColumns_AndShowsNull()
     {
-        var text = TextTableRenderer.Render(Sample());
+        using var table = Sample();
+        var text = TextTableRenderer.Render(table);
         var lines = text.Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries);
 
         Assert.Equal("ID | TEXT         | BETRAG", lines[0]);
@@ -92,7 +95,7 @@ public sealed class ExportTests
     [Fact]
     public void Render_TruncatesLongValues_AndFlattensLineBreaks()
     {
-        var dt = new DataTable();
+        using var dt = new DataTable();
         dt.Columns.Add("V", typeof(object));
         dt.Rows.Add("a\r\nb\tc");
         dt.Rows.Add(new string('x', 20));

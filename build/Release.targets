@@ -1,5 +1,18 @@
 <Project>
 
+  <!-- Schreibt eine Textdatei mit LF-Zeilenende und UTF-8 ohne BOM. -->
+  <UsingTask TaskName="WriteUnixTextFile" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <File ParameterType="System.String" Required="true" />
+      <Text ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        System.IO.File.WriteAllText(File, Text + "\n", new System.Text.UTF8Encoding(false));
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
   <!--
     Erzeugt nach 'dotnet publish' ein Release-ZIP samt SHA-256-Prüfsumme in artifacts/.
     Aufruf:  dotnet publish src/SqlBaseBrowser -c Release -p:Version=1.2.3 -p:CreateReleaseZip=true
@@ -29,7 +42,8 @@
     <GetFileHash Files="$(ReleaseZip)" Algorithm="SHA256">
       <Output TaskParameter="Hash" PropertyName="ReleaseZipHash" />
     </GetFileHash>
-    <WriteLinesToFile File="$(ReleaseZip).sha256" Lines="$(ReleaseZipHash.ToLowerInvariant())  $(ReleaseName).zip" Overwrite="true" />
+    <!-- Bewusst LF statt WriteLinesToFile (CRLF unter Windows): sonst scheitert 'sha256sum -c' unter Linux/Git Bash. -->
+    <WriteUnixTextFile File="$(ReleaseZip).sha256" Text="$(ReleaseZipHash.ToLowerInvariant())  $(ReleaseName).zip" />
     <RemoveDir Directories="$(ReleaseStagingRoot)" />
 
     <Message Importance="high" Text="Release-Paket: $(ReleaseZip)" />

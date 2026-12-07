@@ -12,7 +12,7 @@ public sealed class CatalogTests
     [Fact]
     public void ReadTables_MapsAndTrimsCatalogRows()
     {
-        var dt = new DataTable();
+        using var dt = new DataTable();
         foreach (var name in new[] { "CREATOR", "NAME", "TYPE", "SYSTEM", "ROWCOUNT" })
             dt.Columns.Add(name, typeof(object));
 
