@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 
 namespace SqlBaseBrowser.Core.Settings;
@@ -101,9 +102,8 @@ public sealed class SettingsStore
     internal static Dictionary<string, string> Parse(IEnumerable<string> lines)
     {
         var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var raw in lines)
+        foreach (var line in lines.Select(l => l.Trim()))
         {
-            var line = raw.Trim();
             if (line.Length == 0 || line[0] is '#' or ';')
                 continue;
 
