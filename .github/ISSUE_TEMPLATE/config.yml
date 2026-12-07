@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Fragen & Austausch
+    url: https://github.com/willKroeker/gupta-sqlbase-browser/discussions
+    about: Allgemeine Fragen zur Nutzung bitte in den Discussions stellen.
+  - name: Sicherheitslücke melden
+    url: https://github.com/willKroeker/gupta-sqlbase-browser/security/advisories/new
+    about: Bitte vertraulich melden, nicht als öffentliches Issue.

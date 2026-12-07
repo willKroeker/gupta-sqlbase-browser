@@ -1,0 +1,50 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet.
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Meldung! Bitte **keine Zugangsdaten, Hostnamen oder Kundendaten** in Screenshots oder Logs posten.
+  - type: textarea
+    id: description
+    attributes:
+      label: Beschreibung
+      description: Was ist passiert, was hast du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zum Nachstellen
+      placeholder: |
+        1. Verbinden mit …
+        2. Tabelle … auswählen
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: SQLBase-Browser-Version
+      description: Steht im Fenstertitel.
+      placeholder: z. B. 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: driver-version
+    attributes:
+      label: Treiber-/SQLBase-Version
+      description: Steht unten rechts in der Statusleiste (Treiber …) bzw. in deiner SQLBase-Installation.
+      placeholder: z. B. Treiber 12.0.2.11095, SQLBase 12.0
+  - type: input
+    id: os
+    attributes:
+      label: Windows-Version
+      placeholder: z. B. Windows 11 24H2
+  - type: textarea
+    id: error
+    attributes:
+      label: Fehlermeldung
+      description: Text aus Statusleiste oder Text-Ansicht (wird als Code formatiert).
+      render: text

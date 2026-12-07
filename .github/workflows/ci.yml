@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, 'feature/**', 'release/**', 'hotfix/**']
+    paths-ignore: ['**.md', 'docs/**', '.github/ISSUE_TEMPLATE/**']
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # CI-Builds sind eindeutig, aber klar als Vorabversion erkennbar.
+  VERSION: 0.0.0-ci.${{ github.run_number }}
+
+jobs:
+  build:
+    name: Build & Test
+    # net48/WPF lässt sich nur unter Windows bauen und testen.
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: .NET SDK einrichten
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore SqlBaseBrowser.slnx
+
+      - name: Build
+        run: dotnet build SqlBaseBrowser.slnx -c Release --no-restore -p:ContinuousIntegrationBuild=true -p:Version=${{ env.VERSION }}
+
+      - name: Test
+        run: >
+          dotnet test SqlBaseBrowser.slnx -c Release --no-build
+          --logger "trx;LogFilePrefix=results"
+          --results-directory TestResults
+          --collect "XPlat Code Coverage"
+
+      - name: Testergebnisse hochladen
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: TestResults/
+          if-no-files-found: warn
+
+      - name: Paket erstellen
+        run: dotnet publish src/SqlBaseBrowser -c Release --no-build -p:Version=${{ env.VERSION }} -p:CreateReleaseZip=true
+
+      - name: Paket hochladen
+        uses: actions/upload-artifact@v7
+        with:
+          name: SqlBaseBrowser-${{ env.VERSION }}-win
+          path: artifacts/*.zip*
+          if-no-files-found: error
+          retention-days: 14
