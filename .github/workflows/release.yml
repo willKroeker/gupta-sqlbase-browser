@@ -67,10 +67,12 @@ jobs:
 
       - name: Release-Notizen aus CHANGELOG
         run: |
-          # Abschnitt "## [VERSION]" bis zum nächsten "## [" übernehmen.
+          # Abschnitt "## [VERSION]" bis zum nächsten "## [" übernehmen,
+          # ohne Link-Definitionen wie "[1.0.0]: https://…" vom Dateiende.
           awk -v v="$VERSION" '
             index($0, "## [" v "]") == 1 { found = 1; next }
             found && index($0, "## [") == 1 { exit }
+            found && substr($0, 1, 1) == "[" && index($0, "]: ") > 0 { next }
             found { print }
           ' CHANGELOG.md > release-notes.md
           if [[ -s release-notes.md ]]; then

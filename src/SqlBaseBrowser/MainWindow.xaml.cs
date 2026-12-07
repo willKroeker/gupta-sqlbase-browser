@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
@@ -53,7 +54,7 @@ public partial class MainWindow : Window
         {
             settings = SettingsStore.ApplyEnvironment(settingsStore.Load(), Environment.GetEnvironmentVariable);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (IsFileError(ex))
         {
             StatusText.Text = "Einstellungen nicht lesbar: " + ex.Message;
         }
@@ -77,7 +78,7 @@ public partial class MainWindow : Window
         {
             settingsStore.Save(settings with { Connection = ReadConnectionSettings() ?? settings.Connection, MaxRows = MaxRows });
         }
-        catch (Exception ex)
+        catch (Exception ex) when (IsFileError(ex))
         {
             Debug.WriteLine("Einstellungen nicht gespeichert: " + ex);
         }
@@ -107,7 +108,7 @@ public partial class MainWindow : Window
                 "Treiber fehlt", MessageBoxButton.OK, MessageBoxImage.Information);
             return false;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (IsDriverLoadError(ex))
         {
             StatusText.Text = "Treiber konnte nicht geladen werden: " + ex.Message;
             return false;
@@ -400,6 +401,13 @@ public partial class MainWindow : Window
 
     // ---------- Gemeinsames ----------
 
+    private static bool IsFileError(Exception ex) =>
+        ex is IOException or UnauthorizedAccessException or System.Security.SecurityException;
+
+    // Typische Fehler von Assembly.LoadFrom und der Typprüfung des Treibers.
+    private static bool IsDriverLoadError(Exception ex) =>
+        IsFileError(ex) || ex is BadImageFormatException or InvalidOperationException or ArgumentException;
+
     private static string TruncationHint(QueryResult result) =>
         result.Truncated ? " (abgeschnitten bei Max. Zeilen)" : "";
 
@@ -428,7 +436,7 @@ public partial class MainWindow : Window
             CsvExporter.Save(table, dialog.FileName);
             StatusText.Text = table.Rows.Count + " Zeilen gespeichert: " + dialog.FileName;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (IsFileError(ex))
         {
             StatusText.Text = "Speichern fehlgeschlagen: " + ex.Message;
         }
