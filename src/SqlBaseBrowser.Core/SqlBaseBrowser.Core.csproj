@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>SqlBaseBrowser.Core</RootNamespace>
+    <Description>Treiberunabhängige Kernlogik des SQLBase Browsers: Treiber-Laden, Abfragen, Katalog, Export.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SqlBaseBrowser.Core.Tests" />
+  </ItemGroup>
+
+</Project>
