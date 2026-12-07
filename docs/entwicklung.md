@@ -63,6 +63,17 @@ gitGraph
 | `release/*` | Release-Vorbereitung (Version, CHANGELOG)    | `main` und `develop` |
 | `hotfix/*`  | Dringende Korrekturen auf Basis von `main`   | `main` und `develop` |
 
+### Branch-Schutz
+
+`main` ist per Ruleset *main schützen* geschützt:
+
+- Änderungen nur per Pull Request (Merge-Commit), keine direkten Pushes
+- Pflicht-Checks `Build & Test` (CI) und `Analyse (C#)` (CodeQL), Branch muss aktuell sein
+- Kein Force-Push, kein Löschen
+
+Tags sind davon nicht betroffen – das Taggen auf `main` für ein Release funktioniert wie
+beschrieben. `develop` ist der Standard-Branch des Repositorys.
+
 ## CI/CD
 
 | Workflow      | Auslöser                                                              | Ergebnis                                                            |

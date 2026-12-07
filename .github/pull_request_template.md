@@ -5,7 +5,7 @@
 
 ## Checkliste
 
-- [ ] Ziel-Branch ist `develop` (Ausnahme: `hotfix/*` → `main`)
+- [ ] Ziel-Branch ist `develop` (Ausnahme: `release/*` und `hotfix/*` → `main`)
 - [ ] `dotnet test` läuft lokal grün
 - [ ] Tests für neue Logik in `SqlBaseBrowser.Core` ergänzt
 - [ ] `CHANGELOG.md` unter `[Unreleased]` ergänzt

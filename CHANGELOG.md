@@ -7,8 +7,11 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-07
+
 ### Hinzugefügt
 
+- Erste öffentliche Version
 - Katalog-Browser für Tabellen und Views aus `SYSADM.SYSTABLES` mit Filter, geschätzter
   Zeilenzahl und Umschaltern für System-Tabellen und Views
 - Datenansicht mit optionaler `WHERE`-Bedingung und konfigurierbarer Zeilengrenze
@@ -21,4 +24,5 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 - Vorbelegung über `SQLBASE_*`-Umgebungsvariablen; letzte Verbindung wird ohne Passwort
   gespeichert
 
-[Unreleased]: https://github.com/willKroeker/gupta-sqlbase-browser/commits/develop
+[Unreleased]: https://github.com/willKroeker/gupta-sqlbase-browser/compare/v1.0.0...develop
+[1.0.0]: https://github.com/willKroeker/gupta-sqlbase-browser/releases/tag/v1.0.0
