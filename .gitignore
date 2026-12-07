@@ -424,3 +424,8 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# ---- Projektspezifisch ----
+# Proprietärer Gupta/OpenText-Treiber: darf nicht ins Repository (siehe docs/treiber.md)
+Gupta.SQLBase.Data.dll
+lib/

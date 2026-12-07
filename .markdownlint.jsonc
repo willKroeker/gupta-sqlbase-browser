@@ -1,0 +1,8 @@
+{
+  "default": true,
+  // Fließtext bis 100 Zeichen; Tabellen und Code dürfen länger sein.
+  "MD013": { "line_length": 100, "tables": false, "code_blocks": false },
+  // GitHub-Alerts und Tastenkürzel
+  "MD033": { "allowed_elements": ["kbd", "br"] },
+  "MD024": { "siblings_only": true }
+}
