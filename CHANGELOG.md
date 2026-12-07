@@ -7,6 +7,18 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+
+- Prüfsummen-Datei `.sha256` im Release hat jetzt LF-Zeilenenden, sodass `sha256sum -c` auch unter
+  Linux und Git Bash funktioniert
+- Release-Notizen enthalten keine Link-Definitionen aus dem CHANGELOG mehr
+
+### Geändert
+
+- Fehlerbehandlung beim Laden/Speichern von Einstellungen, beim CSV-Export und beim Laden des
+  Treibers fängt nur noch die erwarteten Ausnahmen ab; unerwartete Fehler bleiben sichtbar
+- CodeQL nutzt eine eigene Konfiguration; die Regel `cs/path-combine` ist begründet ausgeschlossen
+
 ## [1.0.0] - 2026-12-07
 
 ### Hinzugefügt
