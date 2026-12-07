@@ -101,18 +101,18 @@ public sealed class SettingsStore
 
     internal static Dictionary<string, string> Parse(IEnumerable<string> lines)
     {
+        var entries =
+            from raw in lines
+            let line = raw.Trim()
+            where line.Length > 0 && line[0] is not ('#' or ';')
+            let separator = line.IndexOf('=')
+            where separator > 0
+            select (Key: line.Substring(0, separator).Trim(), Value: line.Substring(separator + 1).Trim());
+
+        // Spätere Einträge überschreiben frühere (wie bisher).
         var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var line in lines.Select(l => l.Trim()))
-        {
-            if (line.Length == 0 || line[0] is '#' or ';')
-                continue;
-
-            var separator = line.IndexOf('=');
-            if (separator <= 0)
-                continue;
-
-            values[line.Substring(0, separator).Trim()] = line.Substring(separator + 1).Trim();
-        }
+        foreach (var (key, value) in entries)
+            values[key] = value;
 
         return values;
     }
