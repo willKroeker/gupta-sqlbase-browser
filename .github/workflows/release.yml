@@ -1,0 +1,97 @@
+name: Release
+
+# Ausgelöst durch einen Versions-Tag (z. B. v1.2.0 oder v1.3.0-rc.1).
+# Ablauf siehe docs/entwicklung.md#release.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+
+permissions:
+  contents: write       # GitHub-Release anlegen
+  id-token: write       # Build-Provenance-Attestierung
+  attestations: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  release:
+    name: Build, Test & Release
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Version aus Tag ableiten
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          if [[ "$VERSION" == *-* ]]; then echo "PRERELEASE=true" >> "$GITHUB_ENV"; else echo "PRERELEASE=false" >> "$GITHUB_ENV"; fi
+
+      - name: Stabile Releases nur von main
+        if: env.PRERELEASE == 'false'
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME zeigt auf einen Commit, der nicht in main liegt (GitFlow: erst release/* nach main mergen)."
+            exit 1
+          fi
+
+      - name: .NET SDK einrichten
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build SqlBaseBrowser.slnx -c Release -p:ContinuousIntegrationBuild=true -p:Version="$VERSION"
+
+      - name: Test
+        run: dotnet test SqlBaseBrowser.slnx -c Release --no-build
+
+      - name: Paket erstellen
+        run: dotnet publish src/SqlBaseBrowser -c Release --no-build -p:Version="$VERSION" -p:CreateReleaseZip=true
+
+      - name: Build-Provenance attestieren
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: artifacts/*.zip
+
+      - name: Release-Notizen aus CHANGELOG
+        run: |
+          # Abschnitt "## [VERSION]" bis zum nächsten "## [" übernehmen.
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            found && index($0, "## [") == 1 { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [[ -s release-notes.md ]]; then
+            echo "GENERATE_NOTES=false" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Kein CHANGELOG-Abschnitt für $VERSION gefunden – nutze automatisch erzeugte Notizen."
+            echo "GENERATE_NOTES=true" >> "$GITHUB_ENV"
+          fi
+          {
+            echo
+            echo "---"
+            echo
+            echo "**Hinweis:** Der Gupta-ADO.NET-Treiber \`Gupta.SQLBase.Data.dll\` ist aus Lizenzgründen nicht enthalten."
+            echo "Einrichtung siehe [docs/treiber.md](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/treiber.md)."
+          } >> release-notes.md
+
+      - name: GitHub-Release erstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          args=(--title "SQLBase Browser $VERSION" --notes-file release-notes.md --verify-tag)
+          if [[ "$PRERELEASE" == "true" ]]; then args+=(--prerelease); fi
+          if [[ "$GENERATE_NOTES" == "true" ]]; then args+=(--generate-notes); fi
+          gh release create "$GITHUB_REF_NAME" artifacts/*.zip artifacts/*.zip.sha256 "${args[@]}"

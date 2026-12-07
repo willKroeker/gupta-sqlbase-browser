@@ -1,0 +1,148 @@
+<Window x:Class="SqlBaseBrowser.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SQLBase Browser" Width="1280" Height="780" MinWidth="800" MinHeight="500"
+        WindowStartupLocation="CenterScreen" Loaded="Window_Loaded" Closing="Window_Closing">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="Margin" Value="4,0,0,0" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="Lbl" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="10,0,4,0" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Verbindung -->
+        <Border DockPanel.Dock="Top" Padding="8" Background="#F0F0F0" BorderBrush="#CCC" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Host" Style="{StaticResource Lbl}" Margin="0,0,4,0" />
+                <TextBox x:Name="HostBox" Width="120" />
+                <TextBlock Text="Port" Style="{StaticResource Lbl}" />
+                <TextBox x:Name="PortBox" Width="50" />
+                <TextBlock Text="DB" Style="{StaticResource Lbl}" />
+                <TextBox x:Name="DbBox" Width="70" />
+                <TextBlock Text="User" Style="{StaticResource Lbl}" />
+                <TextBox x:Name="UserBox" Width="90" />
+                <TextBlock Text="Passwort" Style="{StaticResource Lbl}" />
+                <PasswordBox x:Name="PwBox" Width="110" VerticalContentAlignment="Center" KeyDown="PwBox_KeyDown" />
+                <Button x:Name="ConnectBtn" Content="Verbinden" Click="Connect_Click" />
+                <Button Content="Treiber…" Click="Driver_Click"
+                        ToolTip="Pfad zur Gupta.SQLBase.Data.dll aus deiner SQLBase-Installation wählen" />
+                <TextBlock Text="Max. Zeilen" Style="{StaticResource Lbl}" Margin="20,0,4,0" />
+                <TextBox x:Name="MaxRowsBox" Width="60" Text="1000" />
+            </StackPanel>
+        </Border>
+
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem DockPanel.Dock="Right">
+                <TextBlock x:Name="DriverText" Foreground="Gray" Text="Treiber: nicht geladen" />
+            </StatusBarItem>
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="Nicht verbunden." TextTrimming="CharacterEllipsis" />
+            </StatusBarItem>
+        </StatusBar>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340" MinWidth="180" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="*" MinWidth="300" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Tabellenliste -->
+            <DockPanel Grid.Column="0" Margin="6">
+                <DockPanel DockPanel.Dock="Top">
+                    <TextBlock Text="Filter" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBox x:Name="FilterBox" TextChanged="Filter_Changed" />
+                </DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,6">
+                    <CheckBox x:Name="SystemChk" Content="System-Tabellen" Checked="Filter_Changed" Unchecked="Filter_Changed" />
+                    <CheckBox x:Name="ViewsChk" Content="Views" IsChecked="True" Margin="12,0,0,0" Checked="Filter_Changed" Unchecked="Filter_Changed" />
+                    <TextBlock x:Name="CountText" Margin="12,0,0,0" Foreground="Gray" />
+                </StackPanel>
+                <ListView x:Name="TableList" SelectionMode="Single" SelectionChanged="TableList_SelectionChanged">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Tabelle" Width="190" DisplayMemberBinding="{Binding DisplayName}" />
+                            <GridViewColumn Header="Typ" Width="35" DisplayMemberBinding="{Binding Type}" />
+                            <GridViewColumn Header="~Zeilen" Width="70" DisplayMemberBinding="{Binding RowCount}" />
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="#DDD" />
+
+            <!-- Rechts: Tabs -->
+            <TabControl x:Name="Tabs" Grid.Column="2" Margin="0,6,6,6">
+                <TabItem Header="Daten">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Padding="6" Background="#FAFAFA">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="CSV speichern…" Click="ExportData_Click" />
+                                <Button DockPanel.Dock="Right" Content="Aktualisieren" Click="RefreshData_Click" />
+                                <TextBlock DockPanel.Dock="Left" Text="WHERE" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBox x:Name="WhereBox" KeyDown="WhereBox_KeyDown" ToolTip="Optionale Bedingung ohne das Wort WHERE, z. B.  ID &gt; 100" />
+                            </DockPanel>
+                        </Border>
+                        <TextBlock x:Name="DataInfo" DockPanel.Dock="Top" Margin="8,4" Foreground="Gray" />
+                        <DataGrid x:Name="DataGridData" IsReadOnly="True" AutoGenerateColumns="True"
+                                  AutoGeneratingColumn="Grid_AutoGeneratingColumn" ClipboardCopyMode="IncludeHeader"
+                                  AlternatingRowBackground="#F6F6F6" GridLinesVisibility="Vertical" VerticalGridLinesBrush="#E0E0E0" />
+                    </DockPanel>
+                </TabItem>
+
+                <TabItem Header="Spalten">
+                    <DataGrid x:Name="ColumnsGrid" IsReadOnly="True" AutoGenerateColumns="True"
+                              AutoGeneratingColumn="Grid_AutoGeneratingColumn" ClipboardCopyMode="IncludeHeader"
+                              AlternatingRowBackground="#F6F6F6" GridLinesVisibility="Vertical" VerticalGridLinesBrush="#E0E0E0" />
+                </TabItem>
+
+                <TabItem Header="SQL">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="170" MinHeight="60" />
+                            <RowDefinition Height="5" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" MinHeight="80" />
+                        </Grid.RowDefinitions>
+
+                        <TextBox x:Name="SqlBox" Grid.Row="0" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap"
+                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                 FontFamily="Consolas" FontSize="13" VerticalContentAlignment="Top"
+                                 Text="SELECT CREATOR, NAME, TYPE, ROWCOUNT FROM SYSADM.SYSTABLES WHERE SYSTEM = 'N'" PreviewKeyDown="SqlBox_PreviewKeyDown" />
+
+                        <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" Background="#DDD" />
+
+                        <Border Grid.Row="2" Padding="6" Background="#FAFAFA">
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="RunBtn" Content="Ausführen (F5)" Click="Run_Click" Margin="0" />
+                                <CheckBox x:Name="ReadOnlyChk" Content="Nur lesend (nur SELECT/WITH)" IsChecked="True" VerticalAlignment="Center" Margin="14,0,0,0"
+                                          ToolTip="Wenn aktiv, werden nur SELECT/WITH-Anweisungen ausgeführt." />
+                                <TextBlock Text="Ansicht:" Style="{StaticResource Lbl}" Margin="20,0,4,0" />
+                                <RadioButton x:Name="ViewGridRb" Content="Grid" IsChecked="True" VerticalAlignment="Center" Checked="View_Changed" />
+                                <RadioButton x:Name="ViewTextRb" Content="Text" VerticalAlignment="Center" Margin="10,0,0,0" Checked="View_Changed" />
+                                <Button Content="CSV speichern…" Click="ExportSql_Click" Margin="20,0,0,0" />
+                                <TextBlock x:Name="SqlInfo" Style="{StaticResource Lbl}" Foreground="Gray" />
+                            </StackPanel>
+                        </Border>
+
+                        <Grid Grid.Row="3">
+                            <DataGrid x:Name="ResultGrid" IsReadOnly="True" AutoGenerateColumns="True"
+                                      AutoGeneratingColumn="Grid_AutoGeneratingColumn" ClipboardCopyMode="IncludeHeader"
+                                      AlternatingRowBackground="#F6F6F6" GridLinesVisibility="Vertical" VerticalGridLinesBrush="#E0E0E0" />
+                            <TextBox x:Name="ResultText" IsReadOnly="True" Visibility="Collapsed" FontFamily="Consolas" FontSize="12"
+                                     TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+                        </Grid>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </DockPanel>
+</Window>

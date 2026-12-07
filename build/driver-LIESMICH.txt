@@ -1,0 +1,4 @@
+Hier kann die Datei Gupta.SQLBase.Data.dll aus der SQLBase-Installation
+abgelegt werden. Sie wird beim Start automatisch gefunden.
+
+Typischer Fundort: C:\Program Files\Gupta\SQLBase <Version>\

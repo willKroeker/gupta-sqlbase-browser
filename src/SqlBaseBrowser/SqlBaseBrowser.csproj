@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>SqlBaseBrowser</RootNamespace>
+    <AssemblyName>SqlBaseBrowser</AssemblyName>
+    <AssemblyTitle>SQLBase Browser</AssemblyTitle>
+    <!-- AnyCPU: der Gupta-Treiber ist eine verwaltete AnyCPU-Assembly. -->
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SqlBaseBrowser.Core\SqlBaseBrowser.Core.csproj" />
+  </ItemGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)../../build/Release.targets" />
+
+  <!-- Der proprietäre Treiber Gupta.SQLBase.Data.dll wird bewusst NICHT referenziert,
+       sondern zur Laufzeit geladen (siehe docs/treiber.md). -->
+
+</Project>

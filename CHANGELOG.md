@@ -1,0 +1,24 @@
+# Changelog
+
+Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
+
+Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
+die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
+
+## [Unreleased]
+
+### Hinzugefügt
+
+- Katalog-Browser für Tabellen und Views aus `SYSADM.SYSTABLES` mit Filter, geschätzter
+  Zeilenzahl und Umschaltern für System-Tabellen und Views
+- Datenansicht mit optionaler `WHERE`-Bedingung und konfigurierbarer Zeilengrenze
+- Spaltenansicht aus `SYSADM.SYSCOLUMNS`
+- SQL-Editor (F5 / Strg+Enter, auch für Markierungen) mit Grid- und Text-Ansicht
+- Nur-lesend-Modus als Standard; ändernde Anweisungen nur nach Bestätigung
+- CSV-Export (Semikolon, UTF-8 mit BOM)
+- Treiber `Gupta.SQLBase.Data.dll` wird zur Laufzeit gesucht und geladen (Programmordner,
+  Unterordner `driver`, `SQLBASE_DRIVER`, SQLBase-Installationen, Auswahl per Dialog)
+- Vorbelegung über `SQLBASE_*`-Umgebungsvariablen; letzte Verbindung wird ohne Passwort
+  gespeichert
+
+[Unreleased]: https://github.com/willKroeker/gupta-sqlbase-browser/commits/develop

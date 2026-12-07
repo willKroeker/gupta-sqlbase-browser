@@ -1,0 +1,38 @@
+<Project>
+
+  <!--
+    Erzeugt nach 'dotnet publish' ein Release-ZIP samt SHA-256-Prüfsumme in artifacts/.
+    Aufruf:  dotnet publish src/SqlBaseBrowser -c Release -p:Version=1.2.3 -p:CreateReleaseZip=true
+    Der proprietäre Gupta-Treiber ist nie Teil des Pakets.
+  -->
+  <Target Name="CreateReleaseZip" AfterTargets="Publish" Condition="'$(CreateReleaseZip)' == 'true'">
+    <PropertyGroup>
+      <ReleaseRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..', 'artifacts'))</ReleaseRoot>
+      <ReleaseName>SqlBaseBrowser-$(Version)-win</ReleaseName>
+      <ReleaseStagingRoot>$(ReleaseRoot)staging\</ReleaseStagingRoot>
+      <ReleaseStaging>$(ReleaseStagingRoot)$(ReleaseName)\</ReleaseStaging>
+      <ReleaseZip>$(ReleaseRoot)$(ReleaseName).zip</ReleaseZip>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ReleaseFile Include="$(PublishDir)**\*" Exclude="$(PublishDir)**\*.pdb;$(PublishDir)**\*.xml;$(PublishDir)**\Gupta.SQLBase.Data.dll" />
+    </ItemGroup>
+
+    <RemoveDir Directories="$(ReleaseStagingRoot)" />
+    <Copy SourceFiles="@(ReleaseFile)" DestinationFiles="@(ReleaseFile->'$(ReleaseStaging)%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\LICENSE" DestinationFiles="$(ReleaseStaging)LICENSE.txt" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)LIESMICH.txt" DestinationFolder="$(ReleaseStaging)" />
+    <MakeDir Directories="$(ReleaseStaging)driver" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)driver-LIESMICH.txt" DestinationFiles="$(ReleaseStaging)driver\LIESMICH.txt" />
+
+    <ZipDirectory SourceDirectory="$(ReleaseStagingRoot)" DestinationFile="$(ReleaseZip)" Overwrite="true" />
+    <GetFileHash Files="$(ReleaseZip)" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="ReleaseZipHash" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(ReleaseZip).sha256" Lines="$(ReleaseZipHash.ToLowerInvariant())  $(ReleaseName).zip" Overwrite="true" />
+    <RemoveDir Directories="$(ReleaseStagingRoot)" />
+
+    <Message Importance="high" Text="Release-Paket: $(ReleaseZip)" />
+  </Target>
+
+</Project>

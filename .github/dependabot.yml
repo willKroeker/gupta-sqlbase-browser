@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      test-dependencies:
+        patterns: ['xunit*', 'Microsoft.NET.Test.Sdk', 'coverlet.*']
+    ignore:
+      # Ab 11.x kein netstandard2.0 mehr – die net48-Tests brauchen 10.x.
+      - dependency-name: Microsoft.Data.Sqlite
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly

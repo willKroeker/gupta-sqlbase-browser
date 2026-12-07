@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SqlBaseBrowser.Core/SqlBaseBrowser.Core.csproj" />
+    <Project Path="src/SqlBaseBrowser/SqlBaseBrowser.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SqlBaseBrowser.Core.Tests/SqlBaseBrowser.Core.Tests.csproj" />
+  </Folder>
+</Solution>

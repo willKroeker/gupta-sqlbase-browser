@@ -1,0 +1,24 @@
+SQLBase Browser
+===============
+
+Schlanker Windows-Browser für Gupta/OpenText SQLBase-Datenbanken:
+Tabellen durchsuchen, Daten filtern, SQL ausführen, als CSV exportieren.
+
+Voraussetzungen
+---------------
+* Windows 10/11 mit .NET Framework 4.8 (vorinstalliert)
+* Der ADO.NET-Treiber "Gupta.SQLBase.Data.dll" aus deiner lizenzierten
+  SQLBase-Installation. Er ist aus Lizenzgründen NICHT enthalten.
+
+Installation
+------------
+1. ZIP entpacken, z. B. nach C:\Tools\SqlBaseBrowser
+2. Gupta.SQLBase.Data.dll neben SqlBaseBrowser.exe oder in den Ordner
+   "driver" kopieren – oder beim ersten Start über "Treiber…" auswählen.
+3. SqlBaseBrowser.exe starten, Verbindung eintragen, "Verbinden".
+
+Dokumentation, Updates, Fehlermeldungen:
+https://github.com/willKroeker/gupta-sqlbase-browser
+
+Lizenz: MIT (siehe LICENSE.txt). Gupta und SQLBase sind Marken der
+jeweiligen Rechteinhaber; dieses Projekt steht in keiner Verbindung zu ihnen.
